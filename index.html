@@ -1,103 +1,520 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <title>My First Web App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Супер-Продвинутый Telegram Web App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 20px;
-            text-align: center;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            height: 100vh;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .container {
-            max-width: 300px;
-            margin: 50px auto;
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
         }
-        button {
-            background: #0088cc;
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 100%;
+            padding: 20px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, var(--accent), #ffeb3b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .control-panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent), var(--primary));
             color: white;
             border: none;
             padding: 15px 25px;
-            margin: 10px;
-            border-radius: 10px;
+            margin: 8px 5px;
+            border-radius: 12px;
             font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
         }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-success { background: linear-gradient(45deg, var(--success), #38a169); }
+        .btn-warning { background: linear-gradient(45deg, var(--warning), #dd6b20); }
+        .btn-danger { background: linear-gradient(45deg, var(--danger), #e53e3e); }
+        .btn-info { background: linear-gradient(45deg, #4299e1, #3182ce); }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+            color: var(--dark);
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
         .message {
             background: rgba(255,255,255,0.2);
-            padding: 15px;
+            padding: 12px 15px;
             border-radius: 10px;
+            margin: 8px 0;
+            border-left: 4px solid var(--accent);
+        }
+
+        .message-bot {
+            background: rgba(102, 126, 234, 0.3);
+            border-left-color: var(--primary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
             margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🪐 Мой первый Web App!</h1>
-        <p>Это приложение работает прямо в Telegram</p>
-        
-        <div class="message">
-            <p>Просто нажимай кнопки 👇</p>
+    <div class="app-container">
+        <div class="header">
+            <h1>🚀 Супер Web App</h1>
+            <p>Продвинутый интерфейс для Telegram</p>
         </div>
 
-        <button onclick="sendHello()">👋 Сказать "Привет"</button>
-        <button onclick="sendTime()">🕒 Отправить время</button>
-        <button onclick="sendEmoji()">😊 Отправить смайлик</button>
-        
-        <div class="message">
-            <p>Данные будут отправлены боту</p>
+        <div class="user-info" id="userInfo">
+            <div>👤 Загрузка пользователя...</div>
         </div>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-number" id="statMessages">0</div>
+                <div class="stat-label">Сообщений</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statActions">0</div>
+                <div class="stat-label">Действий</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statOnline">1</div>
+                <div class="stat-label">Онлайн</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">A+</div>
+                <div class="stat-label">Производительность</div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h3>🎛️ Панель управления</h3>
+            
+            <div class="theme-selector">
+                <button class="theme-btn" style="background: #667eea;" onclick="changeTheme('blue')">Синяя</button>
+                <button class="theme-btn" style="background: #48bb78;" onclick="changeTheme('green')">Зеленая</button>
+                <button class="theme-btn" style="background: #ed8936;" onclick="changeTheme('orange')">Оранжевая</button>
+            </div>
+
+            <button class="btn btn-success" onclick="sendAdvancedData('greeting')">
+                👋 Интеллектуальное приветствие
+            </button>
+            
+            <button class="btn btn-info" onclick="sendAdvancedData('analytics')">
+                📊 Отправить аналитику
+            </button>
+
+            <button class="btn btn-warning" onclick="sendAdvancedData('settings')">
+                ⚙️ Настройки системы
+            </button>
+
+            <div class="form-group">
+                <input type="text" class="form-input" id="customMessage" placeholder="Введите свое сообщение...">
+                <button class="btn" onclick="sendCustomMessage()">
+                    📨 Отправить кастомное сообщение
+                </button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message message-bot">
+                🤖 Добро пожаловать в продвинутый Web App! Система инициализирована.
+            </div>
+        </div>
+
+        <button class="btn btn-danger pulse" onclick="sendEmergency()">
+            🚨 Экстренное сообщение
+        </button>
+
+        <button class="btn" onclick="simulateProcessing()">
+            ⚡ Тест обработки данных
+        </button>
+    </div>
+
+    <div class="notification" id="notification">
+        ✅ Действие выполнено успешно!
     </div>
 
     <script>
-        // Telegram Web App API
+        // Инициализация Telegram Web App
         let tg = window.Telegram.WebApp;
         
-        // Расширяем на весь экран
+        // Расширяем на весь экран и показываем основную кнопку
         tg.expand();
-        
-        // Показываем кнопку "Закрыть"
-        tg.MainButton.setText("ЗАКРЫТЬ").show();
-        tg.MainButton.onClick(function() {
+        tg.MainButton.setText("🔒 Завершить сеанс").show();
+        tg.MainButton.onClick(() => {
+            tg.sendData(JSON.stringify({
+                action: "session_end",
+                reason: "user_request",
+                session_time: Math.floor((Date.now() - startTime) / 1000)
+            }));
             tg.close();
         });
 
-        // Функция отправки "Привет"
-        function sendHello() {
-            const data = {
-                action: "hello",
-                message: "Привет от Web App!",
-                user: tg.initDataUnsafe.user?.first_name || "Неизвестный"
-            };
-            tg.sendData(JSON.stringify(data));
-            alert("✅ 'Привет' отправлено боту!");
+        const startTime = Date.now();
+        let messageCount = 0;
+        let actionCount = 0;
+
+        // Инициализация интерфейса
+        function initApp() {
+            const user = tg.initDataUnsafe.user;
+            if (user) {
+                document.getElementById('userInfo').innerHTML = `
+                    <strong>👤 ${user.first_name} ${user.last_name || ''}</strong>
+                    <div style="font-size: 12px; opacity: 0.8;">ID: ${user.id} | 🇷🇺 Русский</div>
+                `;
+            }
+
+            // Запускаем анимацию прогресс-бара
+            setTimeout(() => {
+                document.getElementById('progressBar').style.width = '100%';
+            }, 500);
+
+            addChatMessage("system", "🔄 Инициализация компонентов завершена");
+            addChatMessage("system", "✅ Все системы функционируют нормально");
         }
 
-        // Функция отправки времени
-        function sendTime() {
+        // Функция отправки продвинутых данных
+        function sendAdvancedData(type) {
+            actionCount++;
+            updateStats();
+
             const data = {
-                action: "time", 
-                message: "Текущее время",
-                time: new Date().toLocaleTimeString()
+                action: type,
+                timestamp: new Date().toISOString(),
+                user_agent: navigator.userAgent,
+                platform: navigator.platform,
+                screen: `${screen.width}x${screen.height}`,
+                language: navigator.language,
+                session_duration: Math.floor((Date.now() - startTime) / 1000)
             };
+
+            switch(type) {
+                case 'greeting':
+                    data.message = "Интеллектуальное приветствие активировано";
+                    data.mood = "friendly";
+                    data.priority = "high";
+                    break;
+                case 'analytics':
+                    data.metrics = {
+                        performance: 95,
+                        stability: 98,
+                        user_engagement: 87
+                    };
+                    data.recommendations = ["Оптимизация UI", "Кэширование данных"];
+                    break;
+                case 'settings':
+                    data.settings = {
+                        theme: "dark",
+                        notifications: true,
+                        auto_update: true,
+                        language: "ru"
+                    };
+                    break;
+            }
+
             tg.sendData(JSON.stringify(data));
-            alert("✅ Время отправлено боту!");
+            showNotification(`✅ ${getActionName(type)} отправлено`);
+            addChatMessage("user", `Отправлено: ${getActionName(type)}`);
         }
 
-        // Функция отправки смайлика
-        function sendEmoji() {
-            const data = {
-                action: "emoji",
-                message: "Вот тебе смайлик!",
-                emoji: "😊🎉🚀"
-            };
-            tg.sendData(JSON.stringify(data));
-            alert("✅ Смайлик отправлен боту!");
+        // Отправка кастомного сообщения
+        function sendCustomMessage() {
+            const message = document.getElementById('customMessage').value;
+            if (message.trim()) {
+                messageCount++;
+                updateStats();
+                
+                tg.sendData(JSON.stringify({
+                    action: "custom_message",
+                    message: message,
+                    length: message.length,
+                    contains_emoji: /\p{Emoji}/u.test(message),
+                    timestamp: new Date().toLocaleString('ru-RU')
+                }));
+
+                showNotification("📨 Сообщение отправлено!");
+                addChatMessage("user", `💬 ${message}`);
+                document.getElementById('customMessage').value = "";
+            }
         }
+
+        // Экстренное сообщение
+        function sendEmergency() {
+            tg.sendData(JSON.stringify({
+                action: "emergency",
+                level: "critical",
+                code: "RED_ALERT",
+                location: {
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    coordinates: "unknown"
+                },
+                system_info: {
+                    memory: navigator.deviceMemory || "unknown",
+                    cores: navigator.hardwareConcurrency,
+                    connection: navigator.connection ? navigator.connection.effectiveType : "unknown"
+                }
+            }));
+            
+            showNotification("🚨 Экстренный сигнал отправлен!", "warning");
+            addChatMessage("system", "🚨 АКТИВИРОВАН РЕЖИМ ЧС");
+        }
+
+        // Симуляция обработки
+        function simulateProcessing() {
+            showNotification("⚡ Обрабатываем данные...");
+            
+            setTimeout(() => {
+                tg.sendData(JSON.stringify({
+                    action: "processing_complete",
+                    processed_items: 1542,
+                    processing_time: "2.3s",
+                    memory_used: "45.2MB",
+                    success_rate: "99.8%"
+                }));
+                showNotification("✅ Обработка завершена!");
+            }, 2000);
+        }
+
+        // Смена темы
+        function changeTheme(theme) {
+            const root = document.documentElement;
+            const themes = {
+                blue: { primary: '#667eea', secondary: '#764ba2' },
+                green: { primary: '#48bb78', secondary: '#38a169' },
+                orange: { primary: '#ed8936', secondary: '#dd6b20' }
+            };
+            
+            root.style.setProperty('--primary', themes[theme].primary);
+            root.style.setProperty('--secondary', themes[theme].secondary);
+            
+            showNotification(`🎨 Тема изменена на ${theme}`);
+        }
+
+        // Вспомогательные функции
+        function showNotification(message, type = "success") {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function addChatMessage(sender, text) {
+            const chat = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? '' : 'message-bot'}`;
+            messageDiv.textContent = text;
+            chat.appendChild(messageDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function updateStats() {
+            document.getElementById('statMessages').textContent = messageCount;
+            document.getElementById('statActions').textContent = actionCount;
+        }
+
+        function getActionName(type) {
+            const names = {
+                'greeting': 'Приветствие',
+                'analytics': 'Аналитика',
+                'settings': 'Настройки'
+            };
+            return names[type] || type;
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        // Обработка нажатия Enter в поле ввода
+        document.getElementById('customMessage').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendCustomMessage();
+            }
+        });
     </script>
 </body>
 </html>
