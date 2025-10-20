@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First Web App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 300px;
+            margin: 50px auto;
+        }
+        button {
+            background: #0088cc;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .message {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪐 Мой первый Web App!</h1>
+        <p>Это приложение работает прямо в Telegram</p>
+        
+        <div class="message">
+            <p>Просто нажимай кнопки 👇</p>
+        </div>
+
+        <button onclick="sendHello()">👋 Сказать "Привет"</button>
+        <button onclick="sendTime()">🕒 Отправить время</button>
+        <button onclick="sendEmoji()">😊 Отправить смайлик</button>
+        
+        <div class="message">
+            <p>Данные будут отправлены боту</p>
+        </div>
+    </div>
+
+    <script>
+        // Telegram Web App API
+        let tg = window.Telegram.WebApp;
+        
+        // Расширяем на весь экран
+        tg.expand();
+        
+        // Показываем кнопку "Закрыть"
+        tg.MainButton.setText("ЗАКРЫТЬ").show();
+        tg.MainButton.onClick(function() {
+            tg.close();
+        });
+
+        // Функция отправки "Привет"
+        function sendHello() {
+            const data = {
+                action: "hello",
+                message: "Привет от Web App!",
+                user: tg.initDataUnsafe.user?.first_name || "Неизвестный"
+            };
+            tg.sendData(JSON.stringify(data));
+            alert("✅ 'Привет' отправлено боту!");
+        }
+
+        // Функция отправки времени
+        function sendTime() {
+            const data = {
+                action: "time", 
+                message: "Текущее время",
+                time: new Date().toLocaleTimeString()
+            };
+            tg.sendData(JSON.stringify(data));
+            alert("✅ Время отправлено боту!");
+        }
+
+        // Функция отправки смайлика
+        function sendEmoji() {
+            const data = {
+                action: "emoji",
+                message: "Вот тебе смайлик!",
+                emoji: "😊🎉🚀"
+            };
+            tg.sendData(JSON.stringify(data));
+            alert("✅ Смайлик отправлен боту!");
+        }
+    </script>
+</body>
+</html>
